@@ -53,6 +53,12 @@ footer{text-align:center;padding:30px 16px 50px;color:#7a5a68}
 footer{padding-bottom:100px}
 .lb .n{position:absolute;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:44px;padding:12px;cursor:pointer}
 #pv{right:2px}#nx{left:2px}
+.line{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.line img{width:52px;height:52px;object-fit:cover;border-radius:8px}
+.line div{flex:1;display:grid;font-size:14px}
+.qty{display:flex;gap:8px;align-items:center}
+.qty button{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--plum);background:#fff;color:var(--plum);font-size:18px;cursor:pointer}
+#fl[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -87,8 +93,13 @@ footer{padding-bottom:100px}
   <form id="f">
     <label>اسمك<input id="n" required></label>
     <label>رقم موبايلك<input id="p" type="tel" inputmode="tel" required></label>
-    <label>نوع القطعة<select id="c"></select></label>
-    <label>اسم المنتج أو تفاصيل الطلب<textarea id="d" placeholder="مثلًا: سلسلة باسم نور، لون دهبي"></textarea></label>
+    <label>العنوان<input id="a" required></label>
+    <label>ضيفي منتج<select id="pick"></select></label>
+    <div id="cart"></div>
+    <b id="total" aria-live="polite">لسه مضفتيش منتجات.</b>
+    <label>نوع القطعة (لو طلبك مش من المعرض)<select id="c"></select></label>
+    <label>تفاصيل أو ملاحظات<textarea id="d" placeholder="مثلًا: سلسلة باسم نور، لون دهبي"></textarea></label>
+    <p id="err" role="alert" style="color:#b3261e"></p>
     <button class="btn" type="submit">ابعتي الطلب على واتساب</button>
   </form>
 </section>
@@ -103,7 +114,7 @@ footer{padding-bottom:100px}
 <div class="lb" id="lb" role="dialog" aria-modal="true">
   <button class="x" id="lbx" aria-label="إغلاق">×</button>
   <button class="n" id="pv" aria-label="السابق">›</button><img id="lbi" alt=""><button class="n" id="nx" aria-label="التالي">‹</button><p id="lbp"></p>
-  <a class="btn" id="lbo" href="#order">اطلبي القطعة دي</a>
+  <a class="btn" id="lbo" href="#order">ضيفي للطلب</a>
 </div>
 
 <script>
@@ -118,6 +129,7 @@ if(SHOP.instagram)$("ig").innerHTML='<a href="'+SHOP.instagram+'" target="_blank
 const cats=["الكل",...CATEGORIES];
 $("chips").innerHTML=cats.map(c=>'<button class="chip'+(c==="الكل"?" on":"")+'" data-c="'+c+'">'+c+'</button>').join("");
 $("c").innerHTML=CATEGORIES.map(c=>"<option>"+c+"</option>").join("");
+$("pick").innerHTML='<option value="">اختاري من المنتجات</option>'+PRODUCTS.map((p,i)=>'<option value="'+i+'">'+(p.name||p.cat)+(p.price?" - "+p.price:"")+'</option>').join("");
 strips();render();}
 function strips(){
   const h=Math.ceil(PRODUCTS.length/2);
@@ -137,7 +149,7 @@ $("chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;cur=b.data
 let vis=[],k=0;
 function show(i){k=(i+vis.length)%vis.length;const p=PRODUCTS[vis[k].dataset.i];
   $("lbi").src="images/"+encodeURI(p.img);$("lbp").textContent=[p.name,p.price].filter(Boolean).join(" - ");
-  $("lbo").onclick=()=>{$("d").value=p.name||"";$("c").value=p.cat;closeLb()};$("lb").classList.add("open")}
+  const j=Number(vis[k].dataset.i);$("lbo").onclick=()=>{addItem(j);closeLb()};$("lb").classList.add("open")}
 function openLb(e){const it=e.target.closest(".item");if(!it)return;vis=[...document.querySelectorAll(".item")];show(vis.indexOf(it))}
 $("pv").onclick=()=>show(k-1);$("nx").onclick=()=>show(k+1);
 let sx=null;$("lb").ontouchstart=e=>sx=e.touches[0].clientX;
@@ -146,9 +158,39 @@ function closeLb(){$("lb").classList.remove("open")}
 $("grid").onclick=openLb;$("grid").onkeydown=e=>{if(e.key==="Enter")openLb(e)};
 $("lbx").onclick=closeLb;$("lb").onclick=e=>{if(e.target===$("lb"))closeLb()};
 document.onkeydown=e=>{if(e.key==="Escape")closeLb()};
+// نخفي الزرار العايم وانت جوه فورم الطلب
+new IntersectionObserver(([e])=>{$("fl").hidden=e.isIntersecting}).observe($("order"));
+// سلة الطلب
+const WA="201066288731",cart=new Map();
+const waNumber=()=>String(SHOP.whatsapp||WA).replace(/\D/g,"").replace(/^00/,"").replace(/^0(?=1\d{9}$)/,"20");
+const latin=s=>String(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,٬]/g,"").replace(/٫/g,".");
+function priceOf(p){const m=latin(p.price||"").match(/\d+(\.\d+)?/g);return m&&m.length===1?Number(m[0]):null}
+const money=n=>Math.round(n*100)/100+" ج";
+function totals(){let sum=0,missing=0;cart.forEach((q,i)=>{const v=priceOf(PRODUCTS[i]);if(v===null)missing++;else sum+=v*q});return{sum,missing}}
+function totalText(){const{sum,missing}=totals();
+  if(!missing)return money(sum);
+  return missing===cart.size?"هيتحدد على واتساب":money(sum)+" + منتجات سعرها هيتحدد على واتساب"}
+const label=p=>p.name||p.cat;
+function addItem(i){cart.set(i,(cart.get(i)||0)+1);paintCart()}
+function paintCart(){
+  $("cart").innerHTML=[...cart].map(([i,q])=>{const p=PRODUCTS[i],v=priceOf(p);
+    return '<div class="line" data-i="'+i+'"><img src="images/'+encodeURI(p.img)+'" alt=""><div><b>'+label(p)+'</b><small>'+(v===null?"السعر هيتحدد على واتساب":money(v)+" × "+q+" = "+money(v*q))+'</small></div><span class="qty"><button type="button" data-d="1" aria-label="زوّدي">+</button><output>'+q+'</output><button type="button" data-d="-1" aria-label="قللي">−</button></span></div>'}).join("");
+  $("total").textContent=cart.size?"الإجمالي: "+totalText():"لسه مضفتيش منتجات.";
+}
+$("cart").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=Number(b.closest(".line").dataset.i),q=cart.get(i)+Number(b.dataset.d);
+  q>0?cart.set(i,q):cart.delete(i);paintCart()};
+$("pick").onchange=()=>{if($("pick").value!=="")addItem(Number($("pick").value));$("pick").value=""};
+function message(){
+  const lines=[...cart].map(([i,q],n)=>{const p=PRODUCTS[i],v=priceOf(p);
+    return (n+1)+") "+label(p)+" ("+p.cat+")\n   الكمية: "+q+"\n   سعر القطعة: "+(v===null?"يتحدد":money(v))+"\n   الإجمالي: "+(v===null?"يتحدد":money(v*q))+"\n   الصورة: "+new URL("images/"+encodeURI(p.img),location.href).href});
+  return ["طلب جديد من "+(SHOP.name||"جنى وأروى"),"الاسم: "+$("n").value.trim(),"الموبايل: "+$("p").value.trim(),"العنوان: "+$("a").value.trim(),
+    lines.length?"\nالمنتجات:\n"+lines.join("\n")+"\n\nإجمالي الطلب: "+totalText():"نوع القطعة: "+$("c").value,
+    $("d").value.trim()?"تفاصيل: "+$("d").value.trim():""].filter(Boolean).join("\n");
+}
 $("f").onsubmit=e=>{e.preventDefault();
-  const m="طلب جديد من "+SHOP.name+"\nالاسم: "+$("n").value+"\nالموبايل: "+$("p").value+"\nالنوع: "+$("c").value+"\nالتفاصيل: "+$("d").value;
-  location.href="https://wa.me/"+SHOP.whatsapp+"?text="+encodeURIComponent(m)};
+  if(!cart.size&&!$("d").value.trim()){$("err").textContent="ضيفي منتج أو اكتبي تفاصيل طلبك.";return}
+  $("err").textContent="";
+  location.href="https://wa.me/"+waNumber()+"?text="+encodeURIComponent(message())};
 </script>
 </body>
 </html>

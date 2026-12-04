@@ -44,7 +44,7 @@ small{color:#7a5a68}
     <h2>إعدادات المعرض</h2>
     <input id="sname" placeholder="اسم المحل">
     <input id="stag" placeholder="الجملة تحت الاسم">
-    <input id="swa" placeholder="رقم واتساب بالكود الدولي: 201012345678" dir="ltr" inputmode="numeric">
+    <input id="swa" placeholder="رقم واتساب بالكود الدولي: 201066288731" dir="ltr" inputmode="numeric">
     <input id="sig" placeholder="لينك انستجرام (اختياري)" dir="ltr">
     <input id="scats" placeholder="الأقسام مفصولة بفاصلة: أساور، سلاسل، حلقان">
     <button id="save">حفظ الإعدادات</button>
@@ -122,7 +122,7 @@ $("save").onclick=async()=>{
   const oldC=DATA.categories;
   if(cats.length===oldC.length){DATA.items.forEach(p=>{const k=oldC.indexOf(p.cat);if(k>-1)p.cat=cats[k]})}
   else{const lost=DATA.items.filter(p=>!cats.includes(p.cat)).length;if(lost&&!confirm(lost+" منتج قسمه هيتشال ومش هيظهروا في أي قسم (هيفضلوا في الكل). كمّلي؟"))return;}
-  DATA.shop={name:$("sname").value.trim(),tagline:$("stag").value.trim(),whatsapp:$("swa").value.replace(/\D/g,""),instagram:$("sig").value.trim()};
+  DATA.shop={name:$("sname").value.trim(),tagline:$("stag").value.trim(),whatsapp:$("swa").value.replace(/\D/g,"").replace(/^0(?=1\d{9}$)/,"20"),instagram:$("sig").value.trim()};
   DATA.categories=cats;
   try{await saveData("update settings");paint();say("اتحفظت الإعدادات.")}catch(e){say(e.message,1)}
 };
