@@ -22,19 +22,13 @@ section{padding:36px 16px;max-width:1100px;margin:auto}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px;justify-content:center;flex-wrap:wrap}
 .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 18px;font:500 15px Tajawal;cursor:pointer;color:var(--ink)}
 .chip.on{background:var(--gold);border-color:var(--gold);color:#fff}
-.rows{direction:ltr;display:grid;gap:12px;width:100vw;margin-inline:calc(50% - 50vw);overflow:hidden}
-.row{overflow:hidden;padding:4px 0}
-.track{display:flex;width:max-content;animation:slide linear infinite;will-change:transform}
-.row.back .track{animation-direction:reverse}
-.half{display:flex;gap:12px;padding-right:12px}
-.item{direction:rtl;flex:none;width:clamp(150px,42vw,240px);background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:pointer}
-.item img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.grid{columns:2;column-gap:12px}
+@media(min-width:700px){.grid{columns:3}}
+@media(min-width:1000px){.grid{columns:4}}
+.item{break-inside:avoid;margin-bottom:12px;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:pointer;position:relative}
+.item img{width:100%;display:block}
 .item .cap{padding:8px 12px;font-size:14px;display:flex;justify-content:space-between;gap:6px}
-.item .cap span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .cap b{color:var(--plum);white-space:nowrap}
-@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.row:focus-within .track,.row:active .track,body.paused .track{animation-play-state:paused}
-@media(hover:hover){.row:hover .track{animation-play-state:paused}}
+.item .cap b{color:var(--plum)}
 .empty{text-align:center;color:#7a5a68;padding:40px 10px}
 .steps{display:grid;gap:12px;margin:18px 0}
 .steps div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
@@ -48,7 +42,17 @@ footer{text-align:center;padding:30px 16px 50px;color:#7a5a68}
 .lb img{max-width:100%;max-height:70vh;border-radius:12px}
 .lb p{color:#fff;font-size:18px}
 .lb .x{position:absolute;top:14px;left:14px;background:#fff;border:0;border-radius:50%;width:42px;height:42px;font-size:22px;cursor:pointer}
-@media(prefers-reduced-motion:reduce){.track{animation:none}.row{overflow-x:auto}.half[aria-hidden]{display:none}}
+@media(prefers-reduced-motion:no-preference){.item{transition:transform .2s}.item:hover{transform:translateY(-3px)}}
+.mq{direction:ltr;overflow:hidden;margin:6px 0 8px}
+.row{display:flex;width:max-content;margin-bottom:10px;animation:sl 55s linear infinite}
+.row.r{animation-direction:reverse;animation-duration:65s}
+.row img{height:min(38vw,200px);aspect-ratio:4/5;object-fit:cover;border-radius:14px;display:block;margin-right:10px}
+@keyframes sl{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.row{animation:none}}
+#fl{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.3);white-space:nowrap}
+footer{padding-bottom:100px}
+.lb .n{position:absolute;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:44px;padding:12px;cursor:pointer}
+#pv{right:2px}#nx{left:2px}
 </style>
 </head>
 <body>
@@ -59,11 +63,13 @@ footer{text-align:center;padding:30px 16px 50px;color:#7a5a68}
   <a class="btn ghost" href="#order">اطلبي دلوقتي</a>
 </header>
 
+<div class="mq" aria-hidden="true"><div class="row" id="r1"></div><div class="row r" id="r2"></div></div>
+
 <section id="gallery">
   <h2>المعرض</h2>
   <p style="text-align:center;color:#7a5a68">دوسي على أي صورة تكبّر</p>
   <div class="chips" id="chips"></div>
-  <div class="rows" id="grid"></div>
+  <div class="grid" id="grid"></div>
   <p class="empty" id="empty" hidden>لسه مفيش منتجات في القسم ده.</p>
 </section>
 
@@ -92,9 +98,11 @@ footer{text-align:center;padding:30px 16px 50px;color:#7a5a68}
   <div id="ig"></div>
 </footer>
 
+<a class="btn" id="fl" href="#order">اطلبي دلوقتي</a>
+
 <div class="lb" id="lb" role="dialog" aria-modal="true">
   <button class="x" id="lbx" aria-label="إغلاق">×</button>
-  <img id="lbi" alt=""><p id="lbp"></p>
+  <button class="n" id="pv" aria-label="السابق">›</button><img id="lbi" alt=""><button class="n" id="nx" aria-label="التالي">‹</button><p id="lbp"></p>
   <a class="btn" id="lbo" href="#order">اطلبي القطعة دي</a>
 </div>
 
@@ -110,29 +118,31 @@ if(SHOP.instagram)$("ig").innerHTML='<a href="'+SHOP.instagram+'" target="_blank
 const cats=["الكل",...CATEGORIES];
 $("chips").innerHTML=cats.map(c=>'<button class="chip'+(c==="الكل"?" on":"")+'" data-c="'+c+'">'+c+'</button>').join("");
 $("c").innerHTML=CATEGORIES.map(c=>"<option>"+c+"</option>").join("");
-render();}
-function card(p,copy){
-  return '<div class="item" tabindex="'+(copy?-1:0)+'" data-i="'+PRODUCTS.indexOf(p)+'"><img src="images/'+encodeURI(p.img)+'" alt="'+(p.name||"")+'"><div class="cap"><span>'+(p.name||"")+'</span><b>'+(p.price||"")+'</b></div></div>';
-}
-function row(items,back){
-  // نكرر الصور لحد ما الصف يملا الشاشة، وبعدين ننسخه مرة تانية عشان اللفة تبقى من غير قطع
-  const n=Math.max(items.length,Math.ceil(Math.max(screen.width,innerWidth)/150)+1);
-  const full=Array.from({length:n},(_,i)=>items[i%items.length]);
-  const half=hide=>'<div class="half"'+(hide?' aria-hidden="true"':'')+'>'+full.map((p,i)=>card(p,hide||i>=items.length)).join("")+'</div>';
-  return '<div class="row'+(back?" back":"")+'"><div class="track" style="animation-duration:'+n*4+'s">'+half(false)+half(true)+'</div></div>';
+strips();render();}
+function strips(){
+  const h=Math.ceil(PRODUCTS.length/2);
+  [["r1",PRODUCTS.slice(0,h)],["r2",PRODUCTS.slice(h)]].forEach(([id,l])=>{
+    if(!l.length)l=PRODUCTS;if(!l.length)return;
+    const full=[];while(full.length<14)full.push(...l);
+    $(id).innerHTML=full.concat(full).map(p=>'<img alt="" src="images/'+encodeURI(p.img)+'">').join("");
+  });
 }
 function render(){
   const list=PRODUCTS.filter(p=>cur==="الكل"||p.cat===cur);
-  const top=list.filter((_,i)=>i%2===0),bottom=list.filter((_,i)=>i%2===1);
-  $("grid").innerHTML=list.length?row(top,false)+row(bottom.length?bottom:top,true):"";
+  $("grid").innerHTML=list.map(p=>'<div class="item" tabindex="0" data-i="'+PRODUCTS.indexOf(p)+'"><img loading="lazy" src="images/'+encodeURI(p.img)+'" alt="'+(p.name||"")+'"><div class="cap"><span>'+(p.name||"")+'</span><b>'+(p.price||"")+'</b></div></div>').join("");
   $("empty").hidden=list.length>0;
 }
 $("chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;cur=b.dataset.c;
   document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));render()};
-function openLb(e){const it=e.target.closest(".item");if(!it)return;const p=PRODUCTS[it.dataset.i];
+let vis=[],k=0;
+function show(i){k=(i+vis.length)%vis.length;const p=PRODUCTS[vis[k].dataset.i];
   $("lbi").src="images/"+encodeURI(p.img);$("lbp").textContent=[p.name,p.price].filter(Boolean).join(" - ");
-  $("lbo").onclick=()=>{$("d").value=p.name||"";$("c").value=p.cat;closeLb()};$("lb").classList.add("open");document.body.classList.add("paused")}
-function closeLb(){$("lb").classList.remove("open");document.body.classList.remove("paused")}
+  $("lbo").onclick=()=>{$("d").value=p.name||"";$("c").value=p.cat;closeLb()};$("lb").classList.add("open")}
+function openLb(e){const it=e.target.closest(".item");if(!it)return;vis=[...document.querySelectorAll(".item")];show(vis.indexOf(it))}
+$("pv").onclick=()=>show(k-1);$("nx").onclick=()=>show(k+1);
+let sx=null;$("lb").ontouchstart=e=>sx=e.touches[0].clientX;
+$("lb").ontouchend=e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)show(dx>0?k+1:k-1)};
+function closeLb(){$("lb").classList.remove("open")}
 $("grid").onclick=openLb;$("grid").onkeydown=e=>{if(e.key==="Enter")openLb(e)};
 $("lbx").onclick=closeLb;$("lb").onclick=e=>{if(e.target===$("lb"))closeLb()};
 document.onkeydown=e=>{if(e.key==="Escape")closeLb()};
