@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#251a2c">
+  <title>جني وأروي | معرض الهدايا والإكسسوارات</title>
+  <meta name="description" content="جني وأروي - معرض للهدايا والإكسسوارات والمنتجات المميزة. اختار المنتج واطلب بسهولة عبر واتساب.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#">
+      <span class="brand-mark">✦</span>
+      <span><b id="storeName">جني وأروي</b><small>تفاصيل صغيرة.. فرحة كبيرة</small></span>
+    </a>
+    <a class="whatsapp top-whatsapp" id="headerWhatsApp" href="#" target="_blank" rel="noopener">تواصل واتساب <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <span class="eyebrow">اختار هديتك بسهولة</span>
+        <h1>هدايا مميزة<br><em>لأجمل المناسبات</em></h1>
+        <p>تصفح المعرض، شوف الصور والتفاصيل، واطلب المنتج اللي يعجبك مباشرة على واتساب.</p>
+        <a class="hero-button" href="#products">شوف المنتجات <span>↓</span></a>
+      </div>
+      <div class="hero-decoration" aria-hidden="true">
+        <div class="decor-card decor-one">🎁</div>
+        <div class="decor-card decor-two">🌷</div>
+        <div class="decor-card decor-three">♡</div>
+        <span class="sparkle s1">✦</span><span class="sparkle s2">✧</span>
+      </div>
+    </section>
+
+    <section class="intro" id="products">
+      <div>
+        <span class="section-kicker">المعرض</span>
+        <h2>منتجاتنا</h2>
+        <p>اختار اللي يناسبك، وكلّمنا عشان تأكد السعر والتفاصيل.</p>
+      </div>
+      <div class="result-count"><strong id="productCount">10</strong><span>منتجات</span></div>
+    </section>
+
+    <div class="toolbar">
+      <label class="searchbox"><span>⌕</span><input id="searchInput" type="search" placeholder="دور على منتج..." aria-label="ابحث عن منتج"></label>
+      <span class="hint">الأسعار والتفاصيل عند التواصل</span>
+    </div>
+
+    <section class="products-grid" id="productsGrid" aria-live="polite"></section>
+
+    <section class="contact-banner">
+      <div class="contact-icon">♡</div>
+      <div><h2>لقيت الهدية اللي بتدور عليها؟</h2><p>ابعتلنا على واتساب واسأل عن السعر والتفاصيل.</p></div>
+      <a class="whatsapp" id="bottomWhatsApp" href="#" target="_blank" rel="noopener">اطلب على واتساب ↗</a>
+    </section>
+  </main>
+
+  <footer>
+    <span id="footerName">جني وأروي</span>
+    <span>© <span id="year"></span> جميع الحقوق محفوظة</span>
+  </footer>
+
+  <a class="floating-whatsapp" id="floatingWhatsApp" href="#" target="_blank" rel="noopener" aria-label="تواصل عبر واتساب">☏</a>
+  <script src="products.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
