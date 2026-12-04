@@ -1,0 +1,132 @@
+{
+ "shop": {
+  "name": "جنى وأروى",
+  "tagline": "اكسسوارات بتتعمل بحب",
+  "whatsapp": "201000000000",
+  "instagram": ""
+ },
+ "categories": [
+  "بوكيهات ورد",
+  "بوكسات هدايا حريمي",
+  "بوكسات هدايا رجالي",
+  "ساعات",
+  "محافظ",
+  "أكواب وهدايا مطبوعة"
+ ],
+ "items": [
+  {
+   "img": "bouquet-birthday-19.jpg",
+   "cat": "بوكيهات ورد",
+   "name": "بوكيه ورد ساتان - عيد ميلاد",
+   "price": ""
+  },
+  {
+   "img": "box-women-bear.jpg",
+   "cat": "بوكسات هدايا حريمي",
+   "name": "بوكس هدايا بالدبدوب",
+   "price": ""
+  },
+  {
+   "img": "box-men-navy.jpg",
+   "cat": "بوكسات هدايا رجالي",
+   "name": "بوكس هدايا رجالي كحلي",
+   "price": ""
+  },
+  {
+   "img": "bouquet-3-roses.jpg",
+   "cat": "بوكيهات ورد",
+   "name": "بوكيه 3 ورود ساتان",
+   "price": ""
+  },
+  {
+   "img": "box-women-pink-scandel.jpg",
+   "cat": "بوكسات هدايا حريمي",
+   "name": "بوكس هدايا بينك",
+   "price": ""
+  },
+  {
+   "img": "basket-stitch-pink.jpg",
+   "cat": "بوكسات هدايا حريمي",
+   "name": "بوكس هدايا ستيتش بينك",
+   "price": ""
+  },
+  {
+   "img": "box-men-brown-set.jpg",
+   "cat": "بوكسات هدايا رجالي",
+   "name": "طقم رجالي (حزام + محفظة + سوار + ساعة)",
+   "price": ""
+  },
+  {
+   "img": "box-men-black-islam.jpg",
+   "cat": "بوكسات هدايا رجالي",
+   "name": "بوكس رجالي أسود بالاسم",
+   "price": ""
+  },
+  {
+   "img": "box-men-mustafa-kraft.jpg",
+   "cat": "بوكسات هدايا رجالي",
+   "name": "بوكس رجالي بالاسم",
+   "price": ""
+  },
+  {
+   "img": "box-women-galaxy.jpg",
+   "cat": "بوكسات هدايا حريمي",
+   "name": "بوكس هدايا شيكولاتة وميك أب",
+   "price": ""
+  },
+  {
+   "img": "box-stitch-blue.jpg",
+   "cat": "بوكسات هدايا حريمي",
+   "name": "بوكس ستيتش أزرق",
+   "price": ""
+  },
+  {
+   "img": "watches-set-4.jpg",
+   "cat": "ساعات",
+   "name": "ساعات رجالي",
+   "price": ""
+  },
+  {
+   "img": "watch-women-crystal.jpg",
+   "cat": "ساعات",
+   "name": "ساعة حريمي مرصعة",
+   "price": ""
+  },
+  {
+   "img": "wallet-savfox-islam.jpg",
+   "cat": "محافظ",
+   "name": "محفظة رجالي بالاسم",
+   "price": ""
+  },
+  {
+   "img": "wallet-inside-brown.jpg",
+   "cat": "محافظ",
+   "name": "محفظة رجالي بكتابة مخصصة",
+   "price": ""
+  },
+  {
+   "img": "mug-yellow-duck.jpg",
+   "cat": "أكواب وهدايا مطبوعة",
+   "name": "مج مطبوع",
+   "price": ""
+  },
+  {
+   "img": "mugs-printed-photo.jpg",
+   "cat": "أكواب وهدايا مطبوعة",
+   "name": "مج بصورة وكتابة",
+   "price": ""
+  },
+  {
+   "img": "scarf-printed-name.jpg",
+   "cat": "أكواب وهدايا مطبوعة",
+   "name": "شال مطبوع بالصورة والاسم",
+   "price": ""
+  },
+  {
+   "img": "board-photos-black.jpg",
+   "cat": "أكواب وهدايا مطبوعة",
+   "name": "لوحة صور مطبوعة",
+   "price": ""
+  }
+ ]
+}
