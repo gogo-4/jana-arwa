@@ -22,13 +22,19 @@ section{padding:36px 16px;max-width:1100px;margin:auto}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px;justify-content:center;flex-wrap:wrap}
 .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 18px;font:500 15px Tajawal;cursor:pointer;color:var(--ink)}
 .chip.on{background:var(--gold);border-color:var(--gold);color:#fff}
-.grid{columns:2;column-gap:12px}
-@media(min-width:700px){.grid{columns:3}}
-@media(min-width:1000px){.grid{columns:4}}
-.item{break-inside:avoid;margin-bottom:12px;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:pointer;position:relative}
-.item img{width:100%;display:block}
+.rows{direction:ltr;display:grid;gap:12px;width:100vw;margin-inline:calc(50% - 50vw);overflow:hidden}
+.row{overflow:hidden;padding:4px 0}
+.track{display:flex;width:max-content;animation:slide linear infinite;will-change:transform}
+.row.back .track{animation-direction:reverse}
+.half{display:flex;gap:12px;padding-right:12px}
+.item{direction:rtl;flex:none;width:clamp(150px,42vw,240px);background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:pointer}
+.item img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
 .item .cap{padding:8px 12px;font-size:14px;display:flex;justify-content:space-between;gap:6px}
-.item .cap b{color:var(--plum)}
+.item .cap span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .cap b{color:var(--plum);white-space:nowrap}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.row:focus-within .track,.row:active .track,body.paused .track{animation-play-state:paused}
+@media(hover:hover){.row:hover .track{animation-play-state:paused}}
 .empty{text-align:center;color:#7a5a68;padding:40px 10px}
 .steps{display:grid;gap:12px;margin:18px 0}
 .steps div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
@@ -42,7 +48,7 @@ footer{text-align:center;padding:30px 16px 50px;color:#7a5a68}
 .lb img{max-width:100%;max-height:70vh;border-radius:12px}
 .lb p{color:#fff;font-size:18px}
 .lb .x{position:absolute;top:14px;left:14px;background:#fff;border:0;border-radius:50%;width:42px;height:42px;font-size:22px;cursor:pointer}
-@media(prefers-reduced-motion:no-preference){.item{transition:transform .2s}.item:hover{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.track{animation:none}.row{overflow-x:auto}.half[aria-hidden]{display:none}}
 </style>
 </head>
 <body>
@@ -57,7 +63,7 @@ footer{text-align:center;padding:30px 16px 50px;color:#7a5a68}
   <h2>المعرض</h2>
   <p style="text-align:center;color:#7a5a68">دوسي على أي صورة تكبّر</p>
   <div class="chips" id="chips"></div>
-  <div class="grid" id="grid"></div>
+  <div class="rows" id="grid"></div>
   <p class="empty" id="empty" hidden>لسه مفيش منتجات في القسم ده.</p>
 </section>
 
@@ -105,17 +111,28 @@ const cats=["الكل",...CATEGORIES];
 $("chips").innerHTML=cats.map(c=>'<button class="chip'+(c==="الكل"?" on":"")+'" data-c="'+c+'">'+c+'</button>').join("");
 $("c").innerHTML=CATEGORIES.map(c=>"<option>"+c+"</option>").join("");
 render();}
+function card(p,copy){
+  return '<div class="item" tabindex="'+(copy?-1:0)+'" data-i="'+PRODUCTS.indexOf(p)+'"><img src="images/'+encodeURI(p.img)+'" alt="'+(p.name||"")+'"><div class="cap"><span>'+(p.name||"")+'</span><b>'+(p.price||"")+'</b></div></div>';
+}
+function row(items,back){
+  // نكرر الصور لحد ما الصف يملا الشاشة، وبعدين ننسخه مرة تانية عشان اللفة تبقى من غير قطع
+  const n=Math.max(items.length,Math.ceil(Math.max(screen.width,innerWidth)/150)+1);
+  const full=Array.from({length:n},(_,i)=>items[i%items.length]);
+  const half=hide=>'<div class="half"'+(hide?' aria-hidden="true"':'')+'>'+full.map((p,i)=>card(p,hide||i>=items.length)).join("")+'</div>';
+  return '<div class="row'+(back?" back":"")+'"><div class="track" style="animation-duration:'+n*4+'s">'+half(false)+half(true)+'</div></div>';
+}
 function render(){
   const list=PRODUCTS.filter(p=>cur==="الكل"||p.cat===cur);
-  $("grid").innerHTML=list.map(p=>'<div class="item" tabindex="0" data-i="'+PRODUCTS.indexOf(p)+'"><img loading="lazy" src="images/'+encodeURI(p.img)+'" alt="'+(p.name||"")+'"><div class="cap"><span>'+(p.name||"")+'</span><b>'+(p.price||"")+'</b></div></div>').join("");
+  const top=list.filter((_,i)=>i%2===0),bottom=list.filter((_,i)=>i%2===1);
+  $("grid").innerHTML=list.length?row(top,false)+row(bottom.length?bottom:top,true):"";
   $("empty").hidden=list.length>0;
 }
 $("chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;cur=b.dataset.c;
   document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));render()};
 function openLb(e){const it=e.target.closest(".item");if(!it)return;const p=PRODUCTS[it.dataset.i];
   $("lbi").src="images/"+encodeURI(p.img);$("lbp").textContent=[p.name,p.price].filter(Boolean).join(" - ");
-  $("lbo").onclick=()=>{$("d").value=p.name||"";$("c").value=p.cat;closeLb()};$("lb").classList.add("open")}
-function closeLb(){$("lb").classList.remove("open")}
+  $("lbo").onclick=()=>{$("d").value=p.name||"";$("c").value=p.cat;closeLb()};$("lb").classList.add("open");document.body.classList.add("paused")}
+function closeLb(){$("lb").classList.remove("open");document.body.classList.remove("paused")}
 $("grid").onclick=openLb;$("grid").onkeydown=e=>{if(e.key==="Enter")openLb(e)};
 $("lbx").onclick=closeLb;$("lb").onclick=e=>{if(e.target===$("lb"))closeLb()};
 document.onkeydown=e=>{if(e.key==="Escape")closeLb()};
